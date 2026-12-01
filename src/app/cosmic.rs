@@ -107,6 +107,9 @@ pub struct Cosmic<App: Application> {
     >,
     pub opened_surfaces: HashMap<window::Id, u32>,
     blur_enabled: bool,
+    /// Counts the messages that were not the application's own, which may
+    /// change any window.
+    generation: u64,
 }
 
 impl<T: Application> Cosmic<T>
@@ -513,6 +516,10 @@ where
         &mut self,
         message: crate::Action<T::Message>,
     ) -> iced::Task<crate::Action<T::Message>> {
+        if !matches!(message, crate::Action::App(_)) {
+            self.generation = self.generation.wrapping_add(1);
+        }
+
         let mut task = match message {
             crate::Action::App(message) => self.app.update(message),
             crate::Action::Cosmic(message) => self.cosmic_update(message),
@@ -736,6 +743,36 @@ where
     #[cfg(feature = "multi-window")]
     pub fn theme(&self, _id: window::Id) -> Theme {
         crate::theme::active()
+    }
+
+    /// The key of what the window `id` shows: the application's own, as of
+    /// the last message that was not the application's.
+    #[cfg(feature = "multi-window")]
+    pub fn view_key(&self, id: window::Id) -> Option<u64> {
+        use std::hash::BuildHasher;
+
+        // A surface with a view of its own may read anything in the app.
+        #[cfg(all(wayland_platform, target_os = "linux"))]
+        if matches!(self.surface_views.get(&id), Some((_, _, _, Some(_)))) {
+            return None;
+        }
+
+        let key = self.app.view_key(id)?;
+
+        Some(std::hash::BuildHasherDefault::<std::hash::DefaultHasher>::default()
+            .hash_one((key, self.generation)))
+    }
+
+    /// The key of what the main window shows: the application's own, as of
+    /// the last message that was not the application's.
+    #[cfg(not(feature = "multi-window"))]
+    pub fn view_key(&self) -> Option<u64> {
+        use std::hash::BuildHasher;
+
+        let key = self.app.view_key(self.app.core().main_window_id()?)?;
+
+        Some(std::hash::BuildHasherDefault::<std::hash::DefaultHasher>::default()
+            .hash_one((key, self.generation)))
     }
 
     #[cfg(feature = "multi-window")]
@@ -1551,6 +1588,7 @@ impl<App: Application> Cosmic<App> {
             surface_views: HashMap::new(),
             opened_surfaces: HashMap::new(),
             blur_enabled: false,
+            generation: 0,
         }
     }
 
