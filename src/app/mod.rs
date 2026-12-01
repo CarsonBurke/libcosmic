@@ -151,6 +151,7 @@ pub fn run<App: Application>(settings: Settings, flags: App::Flags) -> iced::Res
             cosmic::Cosmic::update,
             cosmic::Cosmic::view,
         )
+        .executor::<App::Executor>()
         .subscription(cosmic::Cosmic::subscription)
         .title(cosmic::Cosmic::title)
         .style(cosmic::Cosmic::style)
@@ -177,7 +178,8 @@ pub fn run<App: Application>(settings: Settings, flags: App::Flags) -> iced::Res
             cosmic::Cosmic::view,
         );
 
-        app.subscription(cosmic::Cosmic::subscription)
+        app.executor::<App::Executor>()
+            .subscription(cosmic::Cosmic::subscription)
             .title(cosmic::Cosmic::title)
             .style(cosmic::Cosmic::style)
             .theme(cosmic::Cosmic::theme)
