@@ -155,6 +155,7 @@ pub fn run<App: Application>(settings: Settings, flags: App::Flags) -> iced::Res
         .title(cosmic::Cosmic::title)
         .style(cosmic::Cosmic::style)
         .theme(cosmic::Cosmic::theme)
+        .view_key(cosmic::Cosmic::view_key)
         .window_size((500.0, 800.0))
         .settings(settings)
         .window(window_settings)
@@ -181,6 +182,7 @@ pub fn run<App: Application>(settings: Settings, flags: App::Flags) -> iced::Res
             .title(cosmic::Cosmic::title)
             .style(cosmic::Cosmic::style)
             .theme(cosmic::Cosmic::theme)
+            .view_key(cosmic::Cosmic::view_key)
             .settings(settings)
             .run()
     }
@@ -280,6 +282,7 @@ where
             .subscription(cosmic::Cosmic::subscription)
             .style(cosmic::Cosmic::style)
             .theme(cosmic::Cosmic::theme)
+            .view_key(cosmic::Cosmic::view_key)
             .window_size((500.0, 800.0))
             .settings(settings)
             .window(window_settings)
@@ -306,6 +309,7 @@ where
                 .style(cosmic::Cosmic::style)
                 .title(cosmic::Cosmic::title)
                 .theme(cosmic::Cosmic::theme)
+                .view_key(cosmic::Cosmic::view_key)
                 .settings(settings)
                 .run()
         }
@@ -498,6 +502,20 @@ where
     /// Constructs views for other windows.
     fn view_window(&self, id: window::Id) -> Element<'_, Self::Message> {
         panic!("no view for window {id:?}");
+    }
+
+    /// Returns a key for everything the window `id` shows, or `None` to
+    /// rebuild it after every message.
+    ///
+    /// When a message leaves the key of a window as it was, the window is left
+    /// as it is: its view is not built, laid out or redrawn again until an
+    /// event reaches it. The key must therefore change whenever
+    /// [`view`](Self::view) or [`view_window`](Self::view_window) would show
+    /// something else for the window, including anything an update changes
+    /// in the [`Core`]. Messages from libcosmic itself rebuild every window.
+    fn view_key(&self, id: window::Id) -> Option<u64> {
+        let _ = id;
+        None
     }
 
     /// Overrides the default style for applications

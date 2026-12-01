@@ -585,6 +585,7 @@ pub fn run<App: Application>(flags: App::Flags) -> iced::Result {
     app.subscription(cosmic::Cosmic::subscription)
         .style(cosmic::Cosmic::style)
         .theme(cosmic::Cosmic::theme)
+        .view_key(cosmic::Cosmic::view_key)
         .settings(iced_settings)
         .run()
 }
