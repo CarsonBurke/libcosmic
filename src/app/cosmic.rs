@@ -553,9 +553,6 @@ where
             ));
         }
 
-        #[cfg(all(target_env = "gnu", not(target_os = "windows")))]
-        crate::malloc::trim(0);
-
         task
     }
 
@@ -763,9 +760,6 @@ where
             self.app.view().map(crate::Action::App)
         };
 
-        #[cfg(all(target_env = "gnu", not(target_os = "windows")))]
-        crate::malloc::trim(0);
-
         view
     }
 
@@ -775,9 +769,6 @@ where
             crate::widget::text_context_menu::set_current_window_id(id);
         }
         let view = self.app.view_main();
-
-        #[cfg(all(target_env = "gnu", not(target_os = "windows")))]
-        crate::malloc::trim(0);
 
         view
     }
